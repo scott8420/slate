@@ -257,6 +257,7 @@ private:
     Glib::RefPtr<Gio::SimpleAction> m_paths_action;
     Glib::RefPtr<Gio::SimpleAction> m_auto_action;   // s21: the opponent plays itself
     Glib::RefPtr<Gio::SimpleAction> m_ruleset_action;
+    Glib::RefPtr<Gio::SimpleAction> m_keys_action;   // the on-table key legend
 
     // ── s14: the rules, on demand ───────────────────────────────────────────
     // A transient window rather than a registered widget: it is not part of

@@ -104,6 +104,18 @@ public:
     void set_power(double f);
     void fire();
 
+    // Keyboard control, so the two things a player does most have keys as
+    // well as a pointer. `turn_aim` turns the aim by `degrees` (positive turns
+    // the line counter-clockwise on screen). `nudge_cue` moves the cue ball
+    // while it is in hand, by (dx, dy) screen steps of `step_m` metres; it does
+    // nothing when no ball is owed, because only ball in hand lets it move.
+    void turn_aim(double degrees);
+    void nudge_cue(int dx, int dy, double step_m);
+
+    // The on-table key legend, on by default.
+    void set_show_keys(bool on) { m_show_keys = on; queue_draw(); }
+    bool show_keys() const { return m_show_keys; }
+
     // Emitted whenever the pending strike changes, so the shot bar's readout
     // and the ball-face widget refresh from the one truth rather than tracking
     // their own.
@@ -299,6 +311,7 @@ private:
     void draw_ghost(const Cairo::RefPtr<Cairo::Context>& cr) const;
     void draw_call(const Cairo::RefPtr<Cairo::Context>& cr) const;
     void draw_game_hud(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) const;
+    void draw_keys(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) const;
 
     cue::Viewport m_vp;
 
@@ -307,6 +320,7 @@ private:
     core::Shot m_preview;         // stopped at the first contact
     bool       m_has_preview = false;
     bool       m_show_paths  = false;   // s14: the assist, off by default
+    bool       m_show_keys   = true;    // the key legend, on by default
     rules::RuleSet m_ruleset = rules::bar_8ball();   // s14: for the next game
 
     // s14: the tray's last published composition, so the log carries a line

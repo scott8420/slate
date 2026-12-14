@@ -169,7 +169,32 @@ void Shell::on_fire() {  // handler: strike, from anywhere
     m_table.fire();
 }
 
-bool Shell::on_space(guint keyval, guint, Gdk::ModifierType state) {  // bindings: the Space fallback
+bool Shell::on_space(guint keyval, guint, Gdk::ModifierType state) {  // bindings: Space, arrows, WASD
+    // The aim and ball-in-hand keys ride the same capture-phase controllers as
+    // Space, for the same reason: the power slider would otherwise take the
+    // arrow keys for itself whenever it has focus. Bare or with Shift (fine).
+    {
+        const auto other = state & (Gdk::ModifierType::CONTROL_MASK
+                                  | Gdk::ModifierType::ALT_MASK);
+        const bool fine  = (state & Gdk::ModifierType::SHIFT_MASK)
+                           == Gdk::ModifierType::SHIFT_MASK;
+        if (other == static_cast<Gdk::ModifierType>(0)) {
+            const double deg  = fine ? 0.1 : 1.0;    // aim step
+            const double step = fine ? 0.002 : 0.02; // cue ball step, metres
+            switch (keyval) {
+            case GDK_KEY_Left:  m_table.turn_aim( deg); return true;
+            case GDK_KEY_Right: m_table.turn_aim(-deg); return true;
+            case GDK_KEY_w: case GDK_KEY_W: m_table.nudge_cue( 0, -1, step); return true;
+            case GDK_KEY_s: case GDK_KEY_S: m_table.nudge_cue( 0,  1, step); return true;
+            case GDK_KEY_a: case GDK_KEY_A: m_table.nudge_cue(-1,  0, step); return true;
+            case GDK_KEY_d: case GDK_KEY_D: m_table.nudge_cue( 1,  0, step); return true;
+            case GDK_KEY_Return: case GDK_KEY_KP_Enter:
+                activate_action("win.ball-in-hand"); return true;
+            default: break;
+            }
+        }
+    }
+
     if (keyval != GDK_KEY_space) return false;
 
     // A modifier means somebody meant something else by it. Bare Space only.

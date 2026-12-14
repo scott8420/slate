@@ -162,6 +162,7 @@ Glib::RefPtr<Gio::Menu> Shell::build_menu() {  // zone: hamburger model
     // cannot disagree with the view about whether the lines are on.
     auto view = Gio::Menu::create();
     view->append("Ball paths", "win.show-paths");
+    view->append("Key hints", "win.show-keys");
     // s21: a stateful action, so this draws as a checkbox for the same reason
     // Ball paths does -- the menu cannot disagree with the view about whether
     // the opponent is playing itself.

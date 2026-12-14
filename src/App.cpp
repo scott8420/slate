@@ -79,6 +79,7 @@ void App::on_activate() {
     // s13 spent a session retiring for the human strike.
     set_accel_for_action("win.show-paths",    "<Control>d");
     set_accel_for_action("win.show-rules",    "F1");
+    set_accel_for_action("win.show-keys",     "F2");
     // s13: the human strike. A BARE Space, because that is what a person
     // reaches for and because the harness needs a key that means "shoot" and
     // nothing else. It is also the least defended accelerator in the app --

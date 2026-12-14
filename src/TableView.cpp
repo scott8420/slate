@@ -22,6 +22,7 @@
 #include <cmath>
 #include <iomanip>
 #include <string>
+#include <vector>
 
 namespace slate {
 
@@ -1112,6 +1113,7 @@ void TableView::draw(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
     draw_potted_tray(cr, w, h);
     draw_hud(cr, w, h);
     draw_game_hud(cr, w, h);
+    draw_keys(cr, w, h);
 }
 
 void TableView::draw_table(const Cairo::RefPtr<Cairo::Context>& cr) const {
@@ -2809,6 +2811,127 @@ void TableView::draw_hud(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) 
         core::to_string(core::classify(cue)),
         Glib::ustring::format(std::fixed, std::setprecision(3), cue.v.norm()),
         moving, static_cast<int>(now.size())));
+}
+
+// ── The keyboard: aim and ball in hand ──────────────────────────────────────
+void TableView::turn_aim(double degrees) {
+    if (!table_at_rest() || m_placing || m_watching) return;
+    // Screen y runs opposite to table y when the viewport flips it, so "turn
+    // left on screen" is worked out in screen space: take a point one metre
+    // down the line, turn it there, and let the aim read the angle back.
+    const core::Ball cb = cue_ball();
+    double cx, cy;
+    m_vp.to_px(cb.r, cx, cy);
+    const double a = m_aim.pending.aim;
+    double ex, ey;
+    m_vp.to_px(core::Vec3{cb.r.x + std::cos(a), cb.r.y + std::sin(a), cb.r.z}, ex, ey);
+    const double screen_a = std::atan2(ey - cy, ex - cx) - degrees * M_PI / 180.0;
+    const double len = std::hypot(ex - cx, ey - cy);
+    const core::Vec3 target = m_vp.to_table(cx + len * std::cos(screen_a),
+                                            cy + len * std::sin(screen_a));
+    if (m_aim.point_at(cb.r, target)) {
+        refresh_preview();
+        m_aim_changed.emit();
+        queue_draw();
+    }
+}
+
+void TableView::nudge_cue(int dx, int dy, double step_m) {
+    if (!m_session || m_watching) return;
+    if (!m_placing && !m_placed) return;
+    if (!m_session->position().ball_in_hand) return;
+    const core::Vec3 from = m_placing ? m_place_at : m_placement;
+    double px, py;
+    m_vp.to_px(from, px, py);
+    const double step_px = step_m * m_vp.scale;
+    const core::Vec3 to = m_vp.to_table(px + dx * step_px, py + dy * step_px);
+    if (m_placing) {
+        // Still a ghost: move it and show whether it may land there.
+        m_place_at  = to;
+        m_place_why = game::check_placement(m_session->position(), m_place_at);
+        queue_draw();
+    } else {
+        place_cue_at(to);
+    }
+}
+
+// The key legend: bold, on a dark plate under the table at the right, two
+// short lines so it fits the gap below the rail. The ball-in-hand line only
+// appears while a ball is owed, in amber, because that is when it matters.
+void TableView::draw_keys(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) const {
+    if (!m_show_keys || m_watching) return;
+
+    struct Pair { const char* keys; const char* what; };
+    struct Line { std::vector<Pair> pairs; bool hot; };
+    std::vector<Line> lines;
+    const bool in_hand = m_session && (m_placing || m_placed)
+                         && m_session->position().ball_in_hand;
+    if (in_hand) {
+        Line l{{{"CLICK or W A S D", "move the cue ball"}}, true};
+        if (m_placing) l.pairs.push_back({"ENTER", "put it down"});
+        lines.push_back(l);
+    }
+    lines.push_back({{{"CTRL + MOUSE", "aim"}, {"← →", "turn the aim"},
+                      {"SHIFT", "fine"}, {"SPACE", "shoot"}}, false});
+
+    cr->save();
+    cr->select_font_face("Sans", Cairo::ToyFontFace::Slant::NORMAL,
+                         Cairo::ToyFontFace::Weight::BOLD);
+    cr->set_font_size(13.0);
+
+    const double pad = 8.0, inner = 6.0, sep = 18.0, lh = 19.0;
+    Cairo::TextExtents te;
+    auto width_of = [&](const Line& l) {
+        double tw = 0.0;
+        for (std::size_t i = 0; i < l.pairs.size(); ++i) {
+            cr->get_text_extents(l.pairs[i].keys, te); tw += te.x_advance + inner;
+            cr->get_text_extents(l.pairs[i].what, te); tw += te.x_advance;
+            if (i + 1 < l.pairs.size()) tw += sep;
+        }
+        return tw;
+    };
+    double text_w = 0.0;
+    for (const Line& l : lines) text_w = std::max(text_w, width_of(l));
+
+    const double bw = pad + text_w + pad;
+    const double bh = pad + lh * lines.size() - 5.0 + pad;
+    const double x0 = w - bw - 12.0;
+
+    // Below the rail when there is room, so it never sits on a pocket.
+    double ta, tb, tc, td;
+    m_vp.to_px(Vec3{0,  table::half_width, 0}, ta, tb);
+    m_vp.to_px(Vec3{0, -table::half_width, 0}, tc, td);
+    const double rail_bottom = std::max(tb, td) + 2.0 * phys::ball_radius * m_vp.scale;
+    const double y0 = std::min(rail_bottom + 18.0, h - bh - 4.0);  // clear of the side pockets
+
+    const double r = 7.0;
+    cr->begin_new_sub_path();
+    cr->arc(x0 + bw - r, y0 + r,      r, -M_PI / 2, 0);
+    cr->arc(x0 + bw - r, y0 + bh - r, r, 0, M_PI / 2);
+    cr->arc(x0 + r,      y0 + bh - r, r, M_PI / 2, M_PI);
+    cr->arc(x0 + r,      y0 + r,      r, M_PI, 3 * M_PI / 2);
+    cr->close_path();
+    cr->set_source_rgba(0.08, 0.10, 0.09, 0.88);
+    cr->fill();
+
+    double y = y0 + pad + 12.0;
+    for (const Line& l : lines) {
+        double x = x0 + bw - pad - width_of(l);   // right-aligned
+        for (std::size_t i = 0; i < l.pairs.size(); ++i) {
+            if (l.hot) cr->set_source_rgb(1.0, 0.80, 0.25);
+            else       cr->set_source_rgb(1.0, 1.0, 1.0);
+            cr->move_to(x, y);
+            cr->show_text(l.pairs[i].keys);
+            cr->get_text_extents(l.pairs[i].keys, te); x += te.x_advance + inner;
+            if (l.hot) cr->set_source_rgba(1.0, 0.88, 0.60, 0.90);
+            else       cr->set_source_rgba(0.80, 0.86, 0.83, 0.90);
+            cr->move_to(x, y);
+            cr->show_text(l.pairs[i].what);
+            cr->get_text_extents(l.pairs[i].what, te); x += te.x_advance + sep;
+        }
+        y += lh;
+    }
+    cr->restore();
 }
 
 }  // namespace slate

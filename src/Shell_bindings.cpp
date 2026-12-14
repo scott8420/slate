@@ -69,6 +69,13 @@ void Shell::bind_actions() {  // bindings: win.* actions
     m_table.set_ruleset(ruleset_for("bar"));
     add_action("show-rules", sigc::mem_fun(*this, &Shell::on_show_rules));
     add_action("about",      sigc::mem_fun(*this, &Shell::on_about));
+    m_keys_action = add_action_bool("show-keys", [this]() {
+        bool on = false;
+        m_keys_action->get_state(on);
+        on = !on;
+        m_keys_action->change_state(on);
+        m_table.set_show_keys(on);
+    }, true);
 
     // ── s10: the match's verbs ──────────────────────────────────────────────
     // Every one of them is an ACTION with an accelerator, which is the s9
