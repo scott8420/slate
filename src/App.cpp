@@ -24,6 +24,10 @@ void App::on_activate() {
     // colour is a flash the player sees every launch.
     appearance::follow_system();
 
+    // The window icon, by name: the svg is compiled in (data/slate.gresource.xml)
+    // and installed into hicolor, so it resolves either way.
+    Gtk::Window::set_default_icon_name("io.github.scott8420.Slate");
+
     m_shell = new Shell();
     add_window(*m_shell);
     m_shell->build_ui();

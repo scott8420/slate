@@ -68,6 +68,7 @@ void Shell::bind_actions() {  // bindings: win.* actions
         sigc::mem_fun(*this, &Shell::on_ruleset), "bar");
     m_table.set_ruleset(ruleset_for("bar"));
     add_action("show-rules", sigc::mem_fun(*this, &Shell::on_show_rules));
+    add_action("about",      sigc::mem_fun(*this, &Shell::on_about));
 
     // ── s10: the match's verbs ──────────────────────────────────────────────
     // Every one of them is an ACTION with an accelerator, which is the s9

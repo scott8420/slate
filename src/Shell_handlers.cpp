@@ -60,6 +60,11 @@ void Shell::on_ruleset(const Glib::ustring& which) {  // handler: which game
         m_rules_text.set_text(rules::describe(m_table.ruleset()));
 }
 
+void Shell::on_about() {  // handler: the About box
+    m_about.set_transient_for(*this);
+    m_about.present();
+}
+
 void Shell::on_show_rules() {  // handler: print the rules
     m_rules_text.set_text(rules::describe(m_table.ruleset()));
     m_rules_win.set_transient_for(*this);

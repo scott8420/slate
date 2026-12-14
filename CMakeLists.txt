@@ -120,7 +120,26 @@ if(GTKMM_FOUND AND spdlog_FOUND)
         src/TipView.cpp
         src/Registry.cpp
         src/Log.cpp
+        src/AboutWindow.cpp
     )
+    target_compile_definitions(slate PRIVATE SLATE_VERSION="${PROJECT_VERSION}")
+    # The app icon, compiled into the binary so an uninstalled build has it too.
+    find_program(GLIB_COMPILE_RESOURCES glib-compile-resources)
+    if(GLIB_COMPILE_RESOURCES)
+        set(SLATE_GRESOURCE_C ${CMAKE_CURRENT_BINARY_DIR}/slate_resources.c)
+        add_custom_command(
+            OUTPUT  ${SLATE_GRESOURCE_C}
+            COMMAND ${GLIB_COMPILE_RESOURCES} --target=${SLATE_GRESOURCE_C}
+                    --sourcedir=${CMAKE_CURRENT_SOURCE_DIR}/data --generate-source
+                    ${CMAKE_CURRENT_SOURCE_DIR}/data/slate.gresource.xml
+            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/data/slate.gresource.xml
+                    ${CMAKE_CURRENT_SOURCE_DIR}/data/io.github.scott8420.Slate.svg
+            VERBATIM)
+        enable_language(C)
+        target_sources(slate PRIVATE ${SLATE_GRESOURCE_C})
+    else()
+        message(STATUS "slate: glib-compile-resources not found -- the icon shows only once installed.")
+    endif()
     target_include_directories(slate PRIVATE include ${GTKMM_INCLUDE_DIRS})
     target_link_libraries(slate     PRIVATE ${GTKMM_LIBRARIES} slate_core slate_rules slate_game slate_cue spdlog::spdlog)
     target_link_directories(slate   PRIVATE ${GTKMM_LIBRARY_DIRS})

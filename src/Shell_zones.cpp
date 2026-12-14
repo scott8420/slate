@@ -7,7 +7,7 @@
 namespace slate {
 
 void Shell::build_shell() {  // zone: window + header
-    set_title("Slate -- pool, s14");
+    set_title("Slate");
     set_default_size(940, 640);
 
     auto header = Gtk::make_managed<Gtk::HeaderBar>();
@@ -129,7 +129,7 @@ void Shell::build_body() {  // zone: table view + shot bar
     m_rules_text.set_selectable(true);
     m_rules_scroll.set_child(m_rules_text);
     m_rules_scroll.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
-    m_rules_win.set_title("Slate -- the rules");
+    m_rules_win.set_title("Slate rules");
     m_rules_win.set_default_size(560, 620);
     m_rules_win.set_hide_on_close(true);
     m_rules_win.set_child(m_rules_scroll);
@@ -211,6 +211,7 @@ Glib::RefPtr<Gio::Menu> Shell::build_menu() {  // zone: hamburger model
     menu->append_section(diag);
 
     auto app = Gio::Menu::create();
+    app->append("About Slate", "win.about");
     app->append("Quit", "win.quit");
     menu->append_section(app);
     return menu;

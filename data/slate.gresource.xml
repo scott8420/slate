@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compiled into the binary. GtkApplication adds <resource base>/icons to the
+     icon theme on its own, so the app icon resolves from a build tree that was
+     never installed, as well as from an installed one. -->
+<gresources>
+  <gresource prefix="/io/github/scott8420/Slate">
+    <file alias="icons/scalable/apps/io.github.scott8420.Slate.svg" preprocess="xml-stripblanks">io.github.scott8420.Slate.svg</file>
+  </gresource>
+</gresources>

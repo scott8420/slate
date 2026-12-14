@@ -1,6 +1,7 @@
 #pragma once
 #include "TableView.hpp"
 #include "TipView.hpp"
+#include "AboutWindow.hpp"
 #include "widgets/Widgets.hpp"
 
 #include <gtkmm/applicationwindow.h>
@@ -71,6 +72,7 @@ private:
     void on_show_paths();                         // category: handler: the assist, toggled
     void on_ruleset(const Glib::ustring& which);  // category: handler: which game
     void on_show_rules();                         // category: handler: print the rules
+    void on_about();                              // category: handler: the About box
 
     // ── s14: ONE TABLE, so the menu and the session cannot disagree about
     // what "bar" means -- the same shape as aim_error_for() above.
@@ -261,6 +263,7 @@ private:
     // the main tree, it has no place in `win.dump-registry`'s inventory, and
     // giving it one would make the registry's count mean two things.
     Gtk::Window         m_rules_win;
+    AboutWindow         m_about;
     Gtk::ScrolledWindow m_rules_scroll;
     Gtk::Label          m_rules_text;
     Glib::RefPtr<Gio::SimpleAction> m_difficulty_action;
