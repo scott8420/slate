@@ -10,7 +10,7 @@ Glib::RefPtr<App> App::create() {
     return Glib::make_refptr_for_instance(new App());
 }
 
-App::App() : Gtk::Application("io.github.example.Slate") {}
+App::App() : Gtk::Application("io.github.scott8420.Slate") {}
 
 void App::on_activate() {
     // ── s17: THE DESKTOP'S LIGHT/DARK PREFERENCE, BEFORE ANY WINDOW EXISTS ──

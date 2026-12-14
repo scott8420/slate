@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Slate
+GenericName=Pool
+Comment=Eight-ball pool on exact, deterministic physics
+Exec=@BINDIR@/slate
+Icon=io.github.scott8420.Slate
+Terminal=false
+Categories=Game;SportsGame;
+Keywords=pool;billiards;eight-ball;8-ball;snooker;cue;
+StartupNotify=true

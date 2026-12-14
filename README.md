@@ -57,6 +57,15 @@ is an event list, not a state diff.
 ./tools/smoke.sh           # build + selftest + headless render check
 ```
 
+Install for your user (`~/.local`, no sudo), with a launcher and icon in the
+GNOME overview; `--system` puts it in `/usr/local` instead:
+
+```
+./install.sh               # builds ./build, skips the selftest, installs
+./uninstall.sh             # removes exactly what install.sh wrote
+./uninstall.sh --purge     # ...and your saved match
+```
+
 Deps for the app: `libgtkmm-4.0-dev libspdlog-dev cmake g++`.
 Extra deps for `tools/smoke.sh`: `xvfb xdotool imagemagick python3-pil`.
 
