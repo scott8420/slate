@@ -134,6 +134,7 @@ if(GTKMM_FOUND AND spdlog_FOUND)
                     ${CMAKE_CURRENT_SOURCE_DIR}/data/slate.gresource.xml
             DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/data/slate.gresource.xml
                     ${CMAKE_CURRENT_SOURCE_DIR}/data/io.github.scott8420.Slate.svg
+                    ${CMAKE_CURRENT_SOURCE_DIR}/data/slate-logo-symbolic.svg
             VERBATIM)
         enable_language(C)
         target_sources(slate PRIVATE ${SLATE_GRESOURCE_C})

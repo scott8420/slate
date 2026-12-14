@@ -265,6 +265,7 @@ private:
     // giving it one would make the registry's count mean two things.
     Gtk::Window         m_rules_win;
     AboutWindow         m_about;
+    Gtk::Button         m_about_button;   // header, left: opens m_about
     Gtk::ScrolledWindow m_rules_scroll;
     Gtk::Label          m_rules_text;
     Glib::RefPtr<Gio::SimpleAction> m_difficulty_action;

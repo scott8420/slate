@@ -14,6 +14,13 @@ void Shell::build_shell() {  // zone: window + header
     m_menu_button.set_icon_name("open-menu-symbolic");
     m_menu_button.set_menu_model(build_menu());
     header->pack_end(m_menu_button);
+
+    // The About button, at the left like the other apps: the one-colour
+    // 8-ball, compiled in with the app icon (data/slate.gresource.xml).
+    m_about_button.set_icon_name("slate-logo-symbolic");
+    m_about_button.set_tooltip_text("About Slate");
+    m_about_button.set_action_name("win.about");
+    header->pack_start(m_about_button);
     set_titlebar(*header);
 }
 

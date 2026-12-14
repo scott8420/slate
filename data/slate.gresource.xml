@@ -5,5 +5,6 @@
 <gresources>
   <gresource prefix="/io/github/scott8420/Slate">
     <file alias="icons/scalable/apps/io.github.scott8420.Slate.svg" preprocess="xml-stripblanks">io.github.scott8420.Slate.svg</file>
+    <file alias="icons/scalable/actions/slate-logo-symbolic.svg" preprocess="xml-stripblanks">slate-logo-symbolic.svg</file>
   </gresource>
 </gresources>
