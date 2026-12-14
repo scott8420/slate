@@ -51,6 +51,7 @@ setsid nohup Xvfb "$DISP" -screen 0 1400x900x24 >/tmp/xvfb.log 2>&1 </dev/null &
 sleep 2
 export DISPLAY="$DISP"
 export SLATE_PRACTICE=1   # open on the practice table, as these steps expect
+export SLATE_DETAILS=1    # and with the readout drawn, as the render checks assume
 # WHERE THE MATCH FILE GOES. Set before launch, and under /tmp on purpose: the
 # app resolves this path and refuses anything outside $HOME or $TMPDIR (CANON:
 # path containment), so a harness that pointed it at /etc would silently get

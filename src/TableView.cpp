@@ -2729,6 +2729,8 @@ void TableView::draw_game_hud(const Cairo::RefPtr<Cairo::Context>& cr,
         return;
     }
 
+    if (!m_show_details) return;   // seed and turn: developer readout
+
     const game::Position& p = m_session->position();
     const rules::Group    g = p.state.group_for(p.state.player);
 
@@ -2765,6 +2767,7 @@ void TableView::draw_game_hud(const Cairo::RefPtr<Cairo::Context>& cr,
 
 void TableView::draw_hud(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) const {
     (void)w;
+    if (!m_show_details) return;   // developer readout, off unless asked for
     const std::vector<core::Ball> now =
         (m_shot_done || m_shot.keyframes.empty()) ? m_start : m_shot.state_at(m_t);
 
@@ -2871,7 +2874,7 @@ void TableView::draw_keys(const Cairo::RefPtr<Cairo::Context>& cr, int w, int h)
         if (m_placing) l.pairs.push_back({"ENTER", "put it down"});
         lines.push_back(l);
     }
-    lines.push_back({{{"CTRL + MOUSE", "aim"}, {"← →", "turn the aim"},
+    lines.push_back({{{"CTRL + MOUSE", "aim"}, {"LEFT / RIGHT", "turn the aim"},
                       {"SHIFT", "fine"}, {"SPACE", "shoot"}}, false});
 
     cr->save();

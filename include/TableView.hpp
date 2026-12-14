@@ -116,6 +116,11 @@ public:
     void set_show_keys(bool on) { m_show_keys = on; queue_draw(); }
     bool show_keys() const { return m_show_keys; }
 
+    // The developer readout (seed, turn, aim, speed, clock, opponent's last
+    // stroke). Off by default; on with SLATE_DETAILS=1 or the menu.
+    void set_show_details(bool on) { m_show_details = on; queue_draw(); }
+    bool show_details() const { return m_show_details; }
+
     // Emitted whenever the pending strike changes, so the shot bar's readout
     // and the ball-face widget refresh from the one truth rather than tracking
     // their own.
@@ -321,6 +326,7 @@ private:
     bool       m_has_preview = false;
     bool       m_show_paths  = false;   // s14: the assist, off by default
     bool       m_show_keys   = true;    // the key legend, on by default
+    bool       m_show_details = false;  // the developer readout, off by default
     rules::RuleSet m_ruleset = rules::bar_8ball();   // s14: for the next game
 
     // s14: the tray's last published composition, so the log carries a line

@@ -76,6 +76,18 @@ void Shell::bind_actions() {  // bindings: win.* actions
         m_keys_action->change_state(on);
         m_table.set_show_keys(on);
     }, true);
+    {
+        const char* e = std::getenv("SLATE_DETAILS");
+        const bool details = e && *e && *e != '0';
+        m_table.set_show_details(details);
+        m_details_action = add_action_bool("show-details", [this]() {
+            bool on = false;
+            m_details_action->get_state(on);
+            on = !on;
+            m_details_action->change_state(on);
+            m_table.set_show_details(on);
+        }, details);
+    }
 
     // ── s10: the match's verbs ──────────────────────────────────────────────
     // Every one of them is an ACTION with an accelerator, which is the s9
