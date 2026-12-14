@@ -23,6 +23,7 @@ sleep 1
 setsid nohup Xvfb "$DISP" -screen 0 1400x900x24 >/tmp/xvfb2.log 2>&1 </dev/null &
 sleep 2
 export DISPLAY="$DISP"
+export SLATE_PRACTICE=1   # open on the practice table, as these steps expect
 export SLATE_MATCH=/tmp/slate-eight/match.slate
 # ── s18: THE ORACLE, FOR THE SAME REASON tools/smoke.sh USES IT ──────────────
 # Fixing the cumulative-log bug below was necessary and NOT sufficient: with

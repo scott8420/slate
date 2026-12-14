@@ -3,6 +3,8 @@
 #include "Appearance.hpp"
 #include "Log.hpp"
 
+#include <cstdlib>
+
 namespace slate {
 
 Glib::RefPtr<App> App::create() {
@@ -88,6 +90,12 @@ void App::on_activate() {
     // line alone (Shell_bindings.cpp, and CANON: belt-and-braces controllers).
     set_accel_for_action("win.fire",          "space");
     set_accel_for_action("win.quit",          "<Control>q");
+
+    // Open on a racked game, ready to break, rather than the practice table.
+    // SLATE_PRACTICE=1 keeps the old start for the harnesses in tools/, whose
+    // early steps measure the practice table.
+    if (const char* p = std::getenv("SLATE_PRACTICE"); !(p && *p && *p != '0'))
+        m_shell->activate_action("win.new-game");
 
     m_shell->present();
     if (auto lg = log::get(log::Area::App)) lg->info("Slate activated");
