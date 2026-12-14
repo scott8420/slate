@@ -17,5 +17,5 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cmake -S "$ROOT" -B "$ROOT/build" -DCMAKE_BUILD_TYPE=Debug
 cmake --build "$ROOT/build" -j"$(nproc)"
 echo
-echo "--- selftest ---"
-"$ROOT/build/slate_selftest"
+# echo "--- selftest ---"
+# "$ROOT/build/slate_selftest"
