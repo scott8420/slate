@@ -2,6 +2,7 @@
 # Slate install.
 #
 #   ./install.sh                 install to ~/.local (no sudo)
+#   ./install.sh --release   optimised build in build-release/ (asserts kept), install that
 #   ./install.sh --system        install to /usr/local (sudo)
 #   ./install.sh --prefix DIR    install to DIR
 #
@@ -13,6 +14,16 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# --release (see above) may go anywhere on the line: note it, drop it from the
+# options the rest of this script reads.
+RELEASE=0
+BUILD_TREE=build
+rel_args=()
+for a in "$@"; do
+    if [ "$a" = --release ]; then RELEASE=1; BUILD_TREE=build-release; else rel_args+=("$a"); fi
+done
+set -- ${rel_args[@]+"${rel_args[@]}"}
+
 APP=slate
 APP_ID=io.github.scott8420.Slate
 PREFIX="$HOME/.local"
@@ -21,7 +32,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --system) PREFIX=/usr/local ;;
         --prefix) shift; PREFIX="${1:?--prefix needs a directory}" ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
         *) echo "install.sh: unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -30,10 +41,18 @@ done
 # ── Build ─────────────────────────────────────────────────────────────────────
 # The same configure as build.sh, minus the selftest: the suite is a developer
 # channel and a red check is not a reason to refuse an install.
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build -j"$(nproc)"
-if [[ ! -x build/$APP ]]; then
-    echo "install.sh: build/$APP was not built -- install libgtkmm-4.0-dev and libspdlog-dev (see README)" >&2
+if [ "$RELEASE" = 1 ]; then
+    [ "${SKIP_DEPS:-0}" = 1 ] || ./build.sh --deps
+    # Optimised, but WITHOUT -DNDEBUG: the solver's asserts are load-bearing
+    # (see CMakeLists.txt), so they stay live here too.
+    cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE=-O3
+    cmake --build build-release --target slate -j"$(nproc)"
+else
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build -j"$(nproc)"
+fi
+if [[ ! -x $BUILD_TREE/$APP ]]; then
+    echo "install.sh: $BUILD_TREE/$APP was not built -- install libgtkmm-4.0-dev and libspdlog-dev (see README)" >&2
     exit 1
 fi
 
@@ -59,7 +78,7 @@ tmp_desktop="$(mktemp)"
 trap 'rm -f "$tmp_desktop"' EXIT
 sed "s|@BINDIR@|$BINDIR|g" "data/$APP_ID.desktop.in" > "$tmp_desktop"
 
-put "build/$APP"          "$BINDIR/$APP"                       755
+put "$BUILD_TREE/$APP"          "$BINDIR/$APP"                       755
 put "$tmp_desktop"        "$APPDIR/$APP_ID.desktop"            644
 put "data/$APP_ID.svg"    "$ICONDIR/scalable/apps/$APP_ID.svg" 644
 
